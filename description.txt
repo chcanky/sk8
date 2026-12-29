@@ -1,0 +1,1 @@
+Made for controller, keyboard works too. PlayStation controllers need Steam Input or DS4Windows.

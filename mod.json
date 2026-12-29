@@ -1,0 +1,274 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "version": "v2.5.0",
+  "id": "assprdel.sk8",
+  "name": "sk8",
+  "developer": "assprdel",
+  "description": "Skate any platformer level: flick tricks, grinds, manuals and combo lines. Built for controller.",
+  "tags": ["gameplay"],
+  "settings": {
+    "title-score": {
+      "type": "title",
+      "name": "Score"
+    },
+    "line-timer": {
+      "type": "float",
+      "name": "Line timer",
+      "default": 5.0,
+      "min": 2.0,
+      "max": 10.0,
+      "description": "Seconds the line meter lasts while you roll with nothing new."
+    },
+    "max-multiplier": {
+      "type": "float",
+      "name": "Max multiplier",
+      "default": 3.0,
+      "min": 1.0,
+      "max": 5.0,
+      "description": "The highest a line can climb. x1.5 at 2 tricks, x2 at 4, x3 at 6, x4 at 9, x5 at 12."
+    },
+    "bail-loses-line": {
+      "type": "bool",
+      "name": "Bail loses the whole line",
+      "default": false,
+      "description": "Off: a bail only loses what you had not rolled away from yet. On: it loses everything in the line."
+    },
+    "repeat-penalty": {
+      "type": "bool",
+      "name": "Repeat penalty",
+      "default": true,
+      "description": "The same trick again in one line is worth less each time."
+    },
+    "title-gameplay": {
+      "type": "title",
+      "name": "Gameplay"
+    },
+    "cruise-speed": {
+      "type": "float",
+      "name": "Top speed",
+      "default": 5.8,
+      "min": 3.0,
+      "max": 10.0
+    },
+    "air-time": {
+      "type": "float",
+      "name": "Jump air time",
+      "default": 0.7,
+      "min": 0.5,
+      "max": 0.95,
+      "description": "Seconds a jump stays in the air while skating."
+    },
+    "jump-height": {
+      "type": "float",
+      "name": "Jump height",
+      "default": 2.0,
+      "min": 1.5,
+      "max": 4.0,
+      "description": "How high you jump while skating, in blocks."
+    },
+    "trick-speed": {
+      "type": "float",
+      "name": "Trick speed",
+      "default": 1.0,
+      "min": 0.7,
+      "max": 1.5,
+      "description": "How fast the board flips. Slow tricks still finish before you land."
+    },
+    "balance-difficulty": {
+      "type": "float",
+      "name": "Balance difficulty",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 2.0,
+      "description": "How fast you tip over in grinds and manuals."
+    },
+    "no-bails": {
+      "type": "bool",
+      "name": "No bails",
+      "default": false,
+      "description": "Bad landings and lost balance never throw you off."
+    },
+    "title-controller": {
+      "type": "title",
+      "name": "Controller"
+    },
+    "flick-distance": {
+      "type": "int",
+      "name": "Flick distance",
+      "default": 80,
+      "min": 50,
+      "max": 95,
+      "description": "How far to push the right stick before it counts as a trick, in percent. Lower is easier."
+    },
+    "rumble": {
+      "type": "int",
+      "name": "Rumble",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "description": "Vibration on landings, grinds and bails. 0 turns it off."
+    },
+    "title-look": {
+      "type": "title",
+      "name": "Look"
+    },
+    "invert-colors": {
+      "type": "bool",
+      "name": "Invert board colors",
+      "default": false,
+      "description": "Swaps your first and second icon colors on the board."
+    },
+    "sparks": {
+      "type": "bool",
+      "name": "Grind sparks",
+      "default": true,
+      "description": "Sparks fly off while you grind."
+    },
+    "spark-style": {
+      "type": "string",
+      "name": "Spark style",
+      "default": "Sparkle",
+      "one-of": ["Sparkle", "Classic"],
+      "description": "Sparkle: a small twinkle at the trucks. Classic: orange metal sparks."
+    },
+    "show-score": {
+      "type": "bool",
+      "name": "Show score",
+      "default": true,
+      "description": "The score and best score in the top left."
+    },
+    "show-tricks": {
+      "type": "bool",
+      "name": "Show trick names",
+      "default": true,
+      "description": "Trick names, line points and landing grades in the bottom left."
+    },
+    "show-meter": {
+      "type": "bool",
+      "name": "Show line meter",
+      "default": true,
+      "description": "The bar that runs out under your line."
+    },
+    "show-hint": {
+      "type": "bool",
+      "name": "Show controls hint",
+      "default": true,
+      "description": "The row of buttons shown for a moment when you get on."
+    },
+    "show-stick": {
+      "type": "bool",
+      "name": "Show stick movement",
+      "default": true,
+      "description": "Shows how you moved the right stick and which trick it did."
+    },
+    "hud-size": {
+      "type": "float",
+      "name": "HUD size",
+      "default": 1.0,
+      "min": 0.7,
+      "max": 1.3,
+      "description": "Scales everything the mod draws on screen."
+    },
+    "hide-ui": {
+      "type": "bool",
+      "name": "Hide all mod UI",
+      "default": false,
+      "description": "Hides everything the mod draws on screen, whatever the switches above say."
+    },
+    "title-sound": {
+      "type": "title",
+      "name": "Sound"
+    },
+    "sound-volume": {
+      "type": "float",
+      "name": "Skate sound volume",
+      "default": 0.8,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "title-keys": {
+      "type": "title",
+      "name": "Keyboard"
+    },
+    "toggle": {
+      "type": "keybind",
+      "name": "Skate on/off",
+      "default": "Q",
+      "category": "gameplay"
+    },
+    "grind": {
+      "type": "keybind",
+      "name": "Grind (hold)",
+      "default": "K",
+      "category": "gameplay"
+    },
+    "manual": {
+      "type": "keybind",
+      "name": "Manual (hold)",
+      "default": "M",
+      "category": "gameplay"
+    },
+    "special": {
+      "type": "keybind",
+      "name": "Special (hold)",
+      "default": "H",
+      "category": "gameplay"
+    },
+    "key-ollie": {
+      "type": "keybind",
+      "name": "Ollie",
+      "default": "One",
+      "category": "gameplay"
+    },
+    "key-kickflip": {
+      "type": "keybind",
+      "name": "Kickflip",
+      "default": "Two",
+      "category": "gameplay"
+    },
+    "key-heelflip": {
+      "type": "keybind",
+      "name": "Heelflip",
+      "default": "Three",
+      "category": "gameplay"
+    },
+    "key-shove": {
+      "type": "keybind",
+      "name": "Pop Shove-it",
+      "default": "Four",
+      "category": "gameplay"
+    },
+    "key-treflip": {
+      "type": "keybind",
+      "name": "360 Flip",
+      "default": "Five",
+      "category": "gameplay"
+    },
+    "key-laser": {
+      "type": "keybind",
+      "name": "Laser Flip",
+      "default": "Six",
+      "category": "gameplay"
+    },
+    "key-shove360": {
+      "type": "keybind",
+      "name": "360 Shove-it",
+      "default": "Seven",
+      "category": "gameplay"
+    },
+    "key-impossible": {
+      "type": "keybind",
+      "name": "Impossible",
+      "default": "Eight",
+      "category": "gameplay"
+    }
+  },
+  "resources": {
+    "files": [
+      "resources/*.wav"
+    ]
+  }
+}
