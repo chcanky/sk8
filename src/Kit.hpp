@@ -7,14 +7,10 @@
 #include <vector>
 using namespace geode::prelude;
 
-// Drawing bits shared by the stick readout, the trick book and the pause button.
-// Round things are painted into a picture (the game draws CCDrawNode dots as squares),
-// and buttons are the game's own controller art.
 namespace kit {
 
 inline ccColor4F col(int r, int g, int b, float a = 1.f) { return {r / 255.f, g / 255.f, b / 255.f, a}; }
 
-// thin lines only (separators, sparks)
 inline CCDrawNode* canvas(CCNode* parent, int z = 0) {
     auto d = CCDrawNode::create();
     d->setBlendFunc({GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA});
@@ -27,7 +23,6 @@ inline void line(CCDrawNode* d, CCPoint a, CCPoint b, float width, ccColor4F col
     d->drawSegment(a, b, width / 2, color);
 }
 
-// Text in one of the game's fonts, shrunk if it is wider than maxWidth.
 inline CCLabelBMFont* text(CCNode* parent, std::string const& s, char const* font, float scale, CCPoint pos,
                            CCPoint anchor = {.5f, .5f}, float maxWidth = 0) {
     auto l = CCLabelBMFont::create(s.c_str(), font);
@@ -43,7 +38,6 @@ inline CCLabelBMFont* text(CCNode* parent, std::string const& s, char const* fon
 // stick directions: 0 = up, then clockwise in eighths
 inline CCPoint dir(int i) { float a = i * .78539816f; return {std::sin(a), std::cos(a)}; }
 
-// ---------- smooth round shapes ----------
 class Paint {
     int m_size = 0;
     float m_half = 0, m_ppu = 1;
@@ -59,7 +53,7 @@ class Paint {
             d[k] = static_cast<std::uint8_t>(std::min(255.f, src[k] * 255 + d[k] * (1 - a) + .5f));
     }
 
-    // every pixel near the box from lo to hi: f(index, position)
+
     template <class F>
     void area(CCPoint lo, CCPoint hi, F f) {
         int x0 = std::max(0, static_cast<int>((lo.x + m_half) * m_ppu) - 1);
@@ -76,7 +70,6 @@ class Paint {
 public:
     struct Seg { CCPoint a, b; float width, alpha; };
 
-    // a square picture reaching `half` units each way from its middle
     void begin(float half, float ppu) {
         m_half = half;
         m_ppu = ppu;
@@ -138,15 +131,13 @@ inline float pixelsPerUnit() {
     return director->getOpenGLView()->getFrameSize().height / director->getWinSize().height;
 }
 
-// ---------- the game's button pictures ----------
 inline CCSpriteFrame* frame(char const* name) {
     auto f = CCSpriteFrameCache::get()->spriteFrameByName(name);
-    return f && f->getTag() != 105871529 ? f : nullptr;     // that tag is Geode's "missing picture"
+    return f && f->getTag() != 105871529 ? f : nullptr;
 }
 
 enum class Btn { A, B, Y, LT, RT, LB, RB, Start, LStick, RStick, DLeft, DRight, DUp, DDown };
 
-// A, B, Y, Start, the sticks and the D-pad come with the game, the triggers with Geode.
 inline CCNode* button(Btn which, float height) {
     static constexpr char const* FRAMES[] = {
         "controllerBtn_A_001.png", "controllerBtn_B_001.png", "controllerBtn_Y_001.png",
@@ -166,7 +157,7 @@ inline CCNode* button(Btn which, float height) {
     return node;
 }
 
-// a stick being pushed: the game's stick button with its arrow beside it
+// a stick being pushed
 inline void stickArrow(CCNode* parent, Btn which, CCPoint c, float height, int d8) {
     auto base = button(which, height);
     base->setPosition(c);
@@ -183,7 +174,7 @@ inline void stickArrow(CCNode* parent, Btn which, CCPoint c, float height, int d
         parent->addChild(arrow, 1);
         return;
     }
-    // no arrow art: paint one
+
     Paint paint;
     float half = height * .4f;
     paint.begin(half, std::clamp(pixelsPerUnit(), 2.f, 6.f));

@@ -1,7 +1,5 @@
 #pragma once
-// The skateboard: a small 3D model, cel shaded with a cartoon outline, rendered into an
-// RGBA image with 3x3 supersampling. No GD or cocos code in here.
-// Units are GD units. Origin = middle of the deck, +x along the board, +y up, +z towards you.
+// Origin = middle of the deck, +x along the board, +y up, +z towards you.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -13,7 +11,7 @@ constexpr float PI = 3.14159265f;
 constexpr float HALF_L = 23, HALF_W = 4.5f, THICK = 1.6f;          // deck
 constexpr float FLAT = 12.8f, TIP = 21.4f, KICK = 2.7f;                         // where and how far the ends turn up
 constexpr float WHEEL_X = 16, WHEEL_Z = 3.5f, WHEEL_R = 2.95f, WHEEL_W = 1.15f, AXLE_Y = -6.4f;
-constexpr float OUTLINE = .9f, GLOW = .9f;      // Player Glow is a second, solid outline, as on the icon
+constexpr float OUTLINE = .9f, GLOW = .9f;
 
 struct RGB { uint8_t r, g, b; };
 struct Colors { RGB primary{255, 230, 0}, secondary{0, 228, 255}, glow{255, 255, 255}; bool hasGlow = false; };
@@ -40,7 +38,6 @@ inline V3 rotX(V3 v, float a) { float c = std::cos(a), s = std::sin(a); return {
 inline V3 rotY(V3 v, float a) { float c = std::cos(a), s = std::sin(a); return {v.x*c + v.z*s, v.y, -v.x*s + v.z*c}; }
 inline V3 rotZ(V3 v, float a) { float c = std::cos(a), s = std::sin(a); return {v.x*c - v.y*s, v.x*s + v.y*c, v.z}; }
 
-// A camera looking slightly down on the board.
 struct View {
     V3 ex, ey, ez;
     float c, s;
@@ -53,17 +50,14 @@ struct View {
         float x = ex.x*v.x + ey.x*v.y + ez.x*v.z;
         float y = ex.y*v.x + ey.y*v.y + ez.y*v.z;
         float z = ex.z*v.x + ey.z*v.y + ez.z*v.z;
-        // the long axis gets less of the downward look, so a boardslide stays compact
         return {x, c*y - s*(z - .7f*ex.z*v.x), s*y + c*z};
     }
 };
 
-// ---------- colours ----------
 inline RGB mix(RGB a, RGB b, float t) {
     auto f = [&](int x, int y) { return static_cast<uint8_t>(std::lround(x + (y - x) * t)); };
     return {f(a.r, b.r), f(a.g, b.g), f(a.b, b.b)};
 }
-// Cartoon shadow: darker, and yellows lean to orange the way hand painted shading does.
 inline RGB shade(RGB in, float amount) {
     float r = in.r / 255.f, g = in.g / 255.f, b = in.b / 255.f;
     float v = std::max({r, g, b}), d = v - std::min({r, g, b});
@@ -82,7 +76,7 @@ inline RGB shade(RGB in, float amount) {
     };
     return {channel(5), channel(3), channel(1)};
 }
-// Keeps near-black icon colours from vanishing into the outline.
+
 inline RGB readable(RGB c) {
     if (std::max({c.r, c.g, c.b}) >= 56) return c;
     return {static_cast<uint8_t>(c.r + 52), static_cast<uint8_t>(c.g + 52), static_cast<uint8_t>(c.b + 56)};
@@ -90,9 +84,7 @@ inline RGB readable(RGB c) {
 
 struct Shape { std::vector<P2> p; uint8_t c; };
 struct Face { Shape shape; std::vector<Shape> marks; };
-// Faces drawn together, then the dark creases between them.
 struct Group { std::vector<Face> faces; std::vector<Shape> creases; float depth; };
-// One object with its own outline.
 struct Layer { std::vector<Group> groups; float depth; int order; };
 
 struct Palette {
@@ -105,7 +97,6 @@ struct Palette {
     }
 };
 
-// one smooth S-curve from the flat middle up to the tip
 inline float height(float x) {
     float k = std::clamp((std::abs(x) - FLAT) / (TIP - FLAT), 0.f, 1.f);
     return KICK * k * k * (3 - 2*k);
@@ -116,7 +107,6 @@ inline float halfWidth(float x) {
     return HALF_W * std::max(.2f, std::sqrt(std::max(0.f, 1 - e*e)));
 }
 
-// Projects a face; false if it looks away from the camera. `out` is the side it faces.
 inline bool project(View const& view, std::vector<V3> v, V3 out, std::vector<P2>& pts, float& depth) {
     V3 n{0, 0, 0};
     for (size_t i = 0; i < v.size(); i++) {
@@ -147,7 +137,6 @@ inline std::vector<P2> flat(View const& view, std::vector<V3> const& v) {
 // ---------- deck ----------
 inline Layer deck(View const& view, Pose const& pose, Colors const& col, Palette& pal) {
     const RGB P = readable(col.primary), S = readable(col.secondary), white{255, 255, 255};
-    // slices along the board, closer together where it curves
     static const float ENDS[] = {12.8f, 14, 15.2f, 16.4f, 17.6f, 19, 20.05f, 21, 21.8f, 22.45f, 22.85f, 23};
     constexpr int COUNT = sizeof(ENDS) / sizeof(ENDS[0]);
     std::vector<float> xs;
@@ -164,9 +153,7 @@ inline Layer deck(View const& view, Pose const& pose, Colors const& col, Palette
         std::vector<P2> pts;
         float depth = 0;
 
-        // height of the top / underside at x inside this piece
         auto top = [&](float x) { return hi0 + (hi1 - hi0) * (x - x0) / (x1 - x0); };
-        // cuts an (x, z) outline to this piece of the deck and lays it on the surface
         auto onSurface = [&](std::vector<P2> poly, float drop) {
             for (int side = 0; side < 2; side++) {
                 float edge = side ? x1 : x0, sign = side ? -1.f : 1.f;
@@ -191,7 +178,6 @@ inline Layer deck(View const& view, Pose const& pose, Colors const& col, Palette
         bool topSeen = project(view, {{x0, hi0, -w0}, {x0, hi0, w0}, {x1, hi1, w1}, {x1, hi1, -w1}}, {-slope, 1, 0}, pts, depth);
         if (topSeen) {
             // light comes from the upper left
-            // two clean tones on the kicks, not a gradient
             RGB c = slope < -.1f ? mix(P, white, .2f) : slope > .1f ? shade(P, .28f) : P;
             Face f{{pts, pal.add(c)}, {}};
             mark(f, {{x0, -w0}, {x1, -w1}, {x1, -w1 + 1.f}, {x0, -w0 + 1.f}}, 0, mix(c, white, .3f));
@@ -206,7 +192,6 @@ inline Layer deck(View const& view, Pose const& pose, Colors const& col, Palette
         if (bottomSeen) {
             RGB c = shade(P, .3f);
             Face f{{pts, pal.add(c)}, {}};
-            // underside graphic: a band in the second colour with a white pinstripe
             mark(f, {{-13.f, -2.7f}, {10.f, -2.7f}, {13.f, 2.7f}, {-10.f, 2.7f}}, THICK, {0, 0, 0});
             mark(f, {{-12.3f, -2.1f}, {9.6f, -2.1f}, {12.3f, 2.1f}, {-9.6f, 2.1f}}, THICK, S);
             mark(f, {{-9.f, -.45f}, {8.5f, -.45f}, {9.f, .45f}, {-8.5f, .45f}}, THICK, mix(S, white, .75f));
@@ -254,7 +239,6 @@ inline Layer deck(View const& view, Pose const& pose, Colors const& col, Palette
 inline Layer truck(View const& view, Pose const& pose, float side, Palette& pal) {
     const RGB metal{162, 165, 174}, light{203, 206, 214}, dark{108, 111, 122};
     float top = -THICK/2 - pose.compress + .1f, low = AXLE_Y + .15f;
-    // side profile of the hanger, slanting in towards the middle of the board
     P2 profile[4] = {{side * 16.6f, top}, {side * 10.3f, top}, {side * 13.f, low}, {side * 16.6f, low}};
     const float Z = 2.5f;
     Group group{{}, {}, 0};
@@ -315,7 +299,7 @@ inline Layer wheel(View const& view, float x, float z, Colors const& col, Palett
         if (!project(view, ring(WHEEL_R, cz), {0, 0, s}, pts, depth)) continue;
         V3 c = view({x, AXLE_Y, cz});
         body.marks.push_back({pts, pal.add(shade(S, .75f))});
-        for (auto& p : pts) p = {c.x + (p.x - c.x) * .9f, c.y + (p.y - c.y) * .9f + WHEEL_R * .1f};   // lit face, shadow crescent below
+        for (auto& p : pts) p = {c.x + (p.x - c.x) * .9f, c.y + (p.y - c.y) * .9f + WHEEL_R * .1f};
         body.marks.push_back({pts, pal.add(S)});
         auto disc = [&](float r, RGB colour) { body.marks.push_back({flat(view, ring(r, cz)), pal.add(colour)}); };
         disc(2.05f, shade(S, 1.45f));
@@ -328,7 +312,7 @@ inline Layer wheel(View const& view, float x, float z, Colors const& col, Palett
 
 // ---------- rasteriser ----------
 struct Canvas {
-    static constexpr int SS = 3;     // samples per pixel, each way
+    static constexpr int SS = 3;   
     int w, h;
     float left, topY, ppu;
     std::vector<uint8_t> px;
@@ -339,7 +323,6 @@ struct Canvas {
         for (auto p : in) out.push_back({(p.x - left) * ppu * SS, (topY - p.y) * ppu * SS});
         return out;
     }
-    // fills a convex polygon given in sample coordinates
     void fill(std::vector<P2> const& p, uint8_t c) {
         if (p.size() < 3) return;
         float lo = p[0].y, hi = p[0].y;
@@ -379,7 +362,6 @@ inline std::vector<P2> convexHull(std::vector<P2> p) {
     h.resize(k - 1);
     return h;
 }
-// A convex shape made fatter by r, with round corners. This is what draws the outlines.
 inline std::vector<P2> grow(std::vector<P2> const& in, float r) {
     std::vector<P2> pts;
     pts.reserve(in.size() * 12);
@@ -391,7 +373,7 @@ inline std::vector<P2> grow(std::vector<P2> const& in, float r) {
     return convexHull(std::move(pts));
 }
 
-} // namespace detail
+} 
 
 inline Contacts contacts(Pose const& pose) {
     using namespace detail;
@@ -403,7 +385,7 @@ inline Contacts contacts(Pose const& pose) {
                 float a = 2 * PI * i / 16;
                 c.wheels = std::min(c.wheels, chassis({x + WHEEL_R * std::cos(a), AXLE_Y + WHEEL_R * std::sin(a), z}).y);
             }
-        c.trucks = std::min(c.trucks, chassis({x, AXLE_Y - .75f, 0}).y);   // underside of the hanger
+        c.trucks = std::min(c.trucks, chassis({x, AXLE_Y - .75f, 0}).y);
     }
     return c;
 }
@@ -411,7 +393,7 @@ inline Contacts contacts(Pose const& pose) {
 inline void render(Pose const& pose, Colors const& col, float ppu, Image& out) {
     using namespace detail;
     Palette pal;
-    View top(pose, .35f), chassis(pose, .05f);      // the chassis is seen flatter: far wheels stay hidden
+    View top(pose, .35f), chassis(pose, .05f);
 
     std::vector<Layer> under;
     for (float side : {-1.f, 1.f}) {
@@ -465,7 +447,6 @@ inline void render(Pose const& pose, Colors const& col, float ppu, Image& out) {
             for (auto const& f : g.faces) canvas.fill(grow(canvas.local(f.shape.p), OUTLINE * unit), black);
         for (auto const& g : l.groups) {
             for (auto const& f : g.faces) {
-                // marks may be any convex shape, so tidy their winding first
                 canvas.fill(convexHull(canvas.local(f.shape.p)), f.shape.c);
                 for (auto const& m : f.marks) canvas.fill(convexHull(canvas.local(m.p)), m.c);
             }
@@ -494,4 +475,4 @@ inline void render(Pose const& pose, Colors const& col, float ppu, Image& out) {
     samples = std::move(canvas.px);
 }
 
-} // namespace board
+} 

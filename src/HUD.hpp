@@ -6,15 +6,15 @@
 #include "StickView.hpp"
 using namespace geode::prelude;
 
-// Score, trick names and balance meter, using the game's own fonts and slider art.
+// Score, trick names and balance meter
 class SkateHUD : public CCNode {
-    static constexpr float LEFT = 12;       // trick names stack up from the bottom left corner
-    static constexpr float METER_Y = 15;    // the balance meter hugs the bottom edge, out of the way
+    static constexpr float LEFT = 12;       
+    static constexpr float METER_Y = 15;   
     static constexpr float METER_WIDTH = 150;
     CCLabelBMFont *m_score, *m_best, *m_tricks, *m_points, *m_grade, *m_info, *m_fly;
-    CCNode* m_hint = nullptr;               // the controls, shown for a moment when you get on
+    CCNode* m_hint = nullptr;           
     CCSprite *m_groove = nullptr, *m_thumb = nullptr;
-    CCSprite *m_meter = nullptr, *m_fill = nullptr;     // the line running out
+    CCSprite *m_meter = nullptr, *m_fill = nullptr;   
     // one holder for each part of the screen, so the HUD size setting scales towards it
     CCNode *m_topLeft = nullptr, *m_bottomLeft = nullptr, *m_bottom = nullptr;
     float m_multiplier = 1;
@@ -38,7 +38,6 @@ class SkateHUD : public CCNode {
         parent->addChild(l);
         return l;
     }
-    // the controls in a row along the bottom, with the game's button pictures
     void buildHint() {
         struct Part { kit::Btn button; char const* text; };
         static constexpr Part PARTS[] = {
@@ -59,7 +58,6 @@ class SkateHUD : public CCNode {
         }
         m_hint->setPosition({-(x - 11) / 2, 11});
     }
-    // the game's own level progress bar, small, under the line's points
     void buildMeter() {
         m_meter = CCSprite::create("GJ_progressBar_001.png");
         m_fill = CCSprite::create("GJ_progressBar_001.png");
@@ -126,7 +124,6 @@ public:
         resize();
         return true;
     }
-    // follows the HUD size setting, which can change from the pause menu
     void resize() {
         float s = hudScale();
         for (auto node : {m_topLeft, m_bottomLeft, m_bottom}) node->setScale(s);
@@ -226,7 +223,6 @@ public:
                 m_thumb->setColor(std::abs(b) > .65f ? ccColor3B{255, 80, 60} : ccColor3B{255, 255, 255});
             }
         }
-        // the controls share the bottom edge, so they make way once there is something to show
         m_hint->setVisible(shown("show-hint") && active && m_hintTime > 0 && !balancing && !line && m_bailed <= 0);
     }
 };

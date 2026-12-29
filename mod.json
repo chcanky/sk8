@@ -3,11 +3,12 @@
   "gd": {
     "win": "2.2091"
   },
-  "version": "v2.5.0",
+  "version": "v1.0.0",
   "id": "assprdel.sk8",
   "name": "sk8",
   "developer": "assprdel",
   "description": "Skate any platformer level: flick tricks, grinds, manuals and combo lines. Built for controller.",
+  "links": { "source": "https://github.com/chcanky/sk8" },
   "tags": ["gameplay"],
   "settings": {
     "title-score": {
